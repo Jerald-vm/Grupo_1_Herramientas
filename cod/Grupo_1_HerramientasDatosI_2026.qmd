@@ -42,35 +42,42 @@ Sebastián Mora Rojas \quad Jerald Valverde Mora\\[0.35em]
 
 # Introducción
 
-Las llegadas internacionales de turistas y las visitas a áreas silvestres protegidas describen flujos distintos del turismo en Costa Rica: entradas al país y registros de uso de espacios naturales. Caracterizar cuándo aumenta o disminuye cada flujo aporta información para planificar servicios turísticos y la gestión de áreas protegidas. La comparación también tiene interés estadístico porque permite contrastar la estacionalidad y la asociación entre ambas series. Como los datos están agregados por mes, describen patrones conjuntos, pero no prueban causalidad ni identifican personas únicas detrás de cada visita.
+Las llegadas internacionales de turistas y las visitas a áreas silvestres protegidas son dos de los indicadores con que se mide el turismo en Costa Rica: unas registran entradas al país y las otras el uso de los espacios naturales. Saber con cuántos visitantes se va a contar en los próximos meses es información que hace falta por adelantado, porque de ella dependen decisiones que se toman con anticipación: cuánto personal contratar en temporada alta, cómo programar servicios y cómo planificar la gestión de las áreas protegidas.
 
-El análisis utiliza registros mensuales de llegadas internacionales y de visitas de residentes y no residentes a áreas protegidas. La base de llegadas cubre 2013–2025 y la de visitas, 2013–2024; el análisis conjunto utiliza el período común 2013–2024, equivalente a 144 meses. El código calcula índices estacionales, tendencias y variaciones interanuales, y examina la asociación entre series mediante correlaciones y modelos lineales. Algunas comparaciones distinguen los períodos 2013–2019 y 2022–2024 y excluyen 2020–2021.
+Este informe pronostica ambas series a doce meses a partir de su propio historial mensual. La base de llegadas cubre 2013–2025 y la de visitas 2013–2024. Antes de modelar se describe el comportamiento de cada serie —tendencia, estacionalidad y el quiebre de la pandemia, no como un fin en sí mismo, sino porque esas tres características son las que determinan las decisiones de modelado que se toman después y las que explican los resultados obtenidos.
 
-El repositorio atribuye ambas bases al Instituto Costarricense de Turismo (ICT). El ICT publica la serie de llegadas internacionales con información de la Dirección General de Migración y Extranjería. Para las visitas a áreas silvestres protegidas, publica la serie mensual y atribuye la fuente a la Gerencia de Áreas Silvestres Protegidas del SINAC.
+Ambas bases provienen del Instituto Costarricense de Turismo (ICT). El ICT publica la serie de llegadas internacionales con información de la Dirección General de Migración y Extranjería, y la de visitas a áreas silvestres protegidas con datos de la Gerencia de Áreas Silvestres Protegidas del SINAC. Como los datos vienen agregados por mes, describen el comportamiento del conjunto: no identifican personas ni permiten seguir a un mismo visitante.
 
 # Objetivo general
 
-Pronosticar, para los próximos 12 meses, las llegadas mensuales de turistas internacionales a Costa Rica y las visitas totales a áreas silvestres protegidas, utilizando sus series históricas y seleccionando para cada una el modelo con menor RMSE de validación.
+Pronosticar, para los próximos 12 meses, las llegadas mensuales de turistas internacionales a Costa Rica y las visitas totales a áreas silvestres protegidas, a partir de sus series históricas, seleccionando para cada una el método con menor RMSE de validación entre los modelos ajustados y una referencia ingenua que sirve de punto de comparación.
 
 # Metodología
 
 ## Obtención y tratamiento de los datos.
 
-Se usaron dos series mensuales del Instituto Costarricense de Turismo (ICT): las llegadas internacionales de turistas por todas las vías, de 2013 a 2025 (156 observaciones; ICT, 2025b), y las visitas totales de residentes y no residentes a áreas silvestres protegidas, de 2013 a 2024 (144 observaciones; ICT, 2025a). Ambas se publican en PDF, por lo que se extrajeron en `R` con `pdftools`: `pdf_data()`. Dado a la falta de algunos valores numéricos durante la extracción, se reconstruyeron usando la relación de visitantes residentes y no residentes, con el total; asi como las llegadas de turistas de cada bloque numérico. Esta información se organizó en dos bases, juntando el año y mes con sus indicadores.
+Se usaron dos series mensuales del Instituto Costarricense de Turismo (ICT): las llegadas internacionales de turistas por todas las vías, de 2013 a 2025 (156 observaciones; ICT, 2025b), y las visitas totales de residentes y no residentes a áreas silvestres protegidas, de 2013 a 2024 (144 observaciones; ICT, 2025a). Ambas se publican en PDF, por lo que se extrajeron en `R` con `pdftools`: `pdf_data()`. Debido a que algunos valores numéricos quedaron fragmentados durante la extracción, se reconstruyeron usando la relación entre visitantes residentes, no residentes y el total, así como la concatenación de los bloques numéricos de cada cifra de llegadas. Esta información se organizó en dos bases, juntando el año y mes con sus indicadores.
 
 
 ## Preparación de las series
 
-Se usaron las series mensuales de llegadas internacionales (enero,2013 a diciembre,2025: 156 observaciones) y de visitas totales (enero,2013 a diciembre,2024: 144 observaciones). Se modelaron de forma independiente y univariante, a partir del comportamiento de su propio pasado. Antes de 2020, las series presentan una tendencia creciente, así como, una estacionalidad marcada. Los modelos se ajustaron sobre el logaritmo natural, esto porque estabiliza la varianza, vuelve aditiva a la estacionalidad proporcional y garantiza que los resultados obtenidos sean positivos. El ingenuo se ajusta en la escala original. En adelante, $y^*_t = \log(y_t)$ denota la serie transformada.
+Se usaron las series mensuales de llegadas internacionales (enero de 2013 a diciembre de 2025, 156 observaciones) y de visitas totales (enero de 2013 a diciembre de 2024, 144 observaciones). Se modelaron de forma independiente y univariante, a partir del comportamiento de su propio pasado. Antes de 2020, las series presentan una tendencia creciente, así como, una estacionalidad marcada. Los modelos se ajustaron sobre el logaritmo natural, esto porque estabiliza la varianza, vuelve aditiva a la estacionalidad proporcional y garantiza que los resultados obtenidos sean positivos. El ingenuo se ajusta en la escala original. En adelante, $y^*_t = \log(y_t)$ denota la serie transformada.
 
-Hay un punto de quiebre, las series tienen una caída por la Pandemia, los meses en los que esta ocurre que incorporan sin tratamiento, para que los modelos interpreten este efecto como parte de la dinamica normal de la serie; por esto se marcaron los meses que comprendió la pandemia como faltantes (marzo-2020, Diciembre-2022), además, se estimó un ARIMA estacional con los datos restantes, mediante el filtro de Kalman, que admite observaciones faltantes. Por otra parte, los meses faltantes se reemplazan con `interpolate()`. El fin de la ventana es un criterio de juicio, en 2022 las llegadas seguían cerca del 80 % del nivel de 2019, y desde 2023 la serie parece estabilizarse en un nivel nuevo. Por eso el pronóstico describe lo esperable dada la dinámica previa y la recuperación, no un nuevo choque.
+Las dos series tienen un quiebre en 2020 que no corresponde a su dinámica habitual. Si esos meses se incorporaran sin tratamiento, los modelos leerían la caída como parte del comportamiento normal de la serie, lo que deprimiría la tendencia, distorsionaría la estacionalidad e inflaría los intervalos de predicción. Para evitarlo se aplicó el siguiente procedimiento, en este orden:
+
+1. Se marcaron como faltantes los meses de marzo de 2020 a diciembre de 2022.
+2. Con los meses restantes se estimó un ARIMA estacional de órdenes fijos $(1,1,1)(0,1,1)_{12}$ mediante el filtro de Kalman, que admite observaciones faltantes. Los órdenes se fijan y no se eligen de forma automática porque la selección automática requiere pruebas de raíz unitaria, y estas no son aplicables sobre una serie con un bloque de 34 meses ausentes.
+3. Los meses faltantes se sustituyeron por la estimación de ese modelo con `interpolate()`.
+4. Los cuatro modelos de pronóstico se ajustaron sobre la serie así completada.
+
+El cierre de la ventana en diciembre de 2022 es un criterio de juicio: ese año las llegadas seguían cerca del 80 % del nivel de 2019, mientras que a partir de 2023 la serie se estabiliza en un nivel nuevo, por lo que esos datos se conservaron. En consecuencia, el pronóstico describe lo esperable dada la dinámica previa y la recuperación observada, y no un escenario con nuevos choques.
 
 ## Modelos
 Se ajustaron cuatro modelos por serie, a los que se les agrega una referencia ingenua que no compite por ser seleccionada, los tres primeros parten de supuestos distintos, el cuarto combina:
 
 ### ETS (suavizamiento exponencial con espacio de estados)
 
-  descompone la serie en componentes no observables (nivel, tendencia y estacionalidad) que se actualizan mes a mes, con más peso a lo reciente. Su especificación se elige por AICc. Con $m =12$ como periodo estacional. 
+El modelo ETS descompone la serie en componentes no observables (nivel, tendencia y estacionalidad) que se actualizan mes a mes, con más peso a lo reciente. Su especificación se elige por AICc. Con $m =12$ como periodo estacional. 
   
 ### ARIMA estacional
 
@@ -105,14 +112,16 @@ donde $k$ es el número de años completos contenidos en el horizonte $h$. No es
 
 ## Validación y selección
 
-En los últimos 24 meses, en cada serie se reservan como conjunto de prueba las llegadas en 2024-2025 t 2023-2024 en visitas, dejando por fuera el COVID. Los modelos se ajustan con los datos anteriores; además, se pronostican esos 24 meses y se calcula cada error correspondiente $e_t = y_t - \hat{y}_t$:
+Se reservan los últimos 24 meses de cada serie como conjunto de prueba: 2024 y 2025 en las llegadas, y 2023 y 2024 en las visitas. Ambos periodos quedan fuera de la ventana COVID, de modo que se evalúan contra datos observados y no interpolados. Los modelos se ajustan con los datos anteriores al corte, se pronostican esos 24 meses y se calcula el error $e_t = y_t - \hat{y}_t$, que se resume con tres métricas:
 $$
 \text{RMSE} = \sqrt{\tfrac{1}{n}\sum e_t^2}, \qquad
 \text{MAE} = \tfrac{1}{n}\sum |e_t|, \qquad
 \text{MAPE} = \tfrac{100}{n}\sum \left|\tfrac{e_t}{y_t}\right|
 $$
 
-Se considera como criterio de seleccion el menor `RSME` entre los cuatro modelos, esto porque entre más alto el error, más lo penaliza. Por otra parte, MAE y MAPE se usan como complemento para finiquitar esta consideración. El ingenuo se evalúa de la misma manera pero no se considera en la seleción, continuando, el modelo elegido se reajustó con la serie completa y se genera el pronóstico de 12 meses con intervalos de predicción del 95%.
+El criterio de selección es el menor RMSE, porque al elevar los errores al cuadrado penaliza con más fuerza los desvíos grandes, que son los más costosos al planificar. El MAE y el MAPE se reportan como complemento: el primero en las unidades de la serie y el segundo en términos relativos.
+
+**Regla de decisión.** Se reporta el pronóstico del modelo con menor RMSE de validación. La referencia ingenua se evalúa en las mismas condiciones que los demás y, si ninguno de los cuatro modelos logra un RMSE menor que el suyo, es su pronóstico el que se reporta: aplicar el criterio solo cuando favorece a los modelos lo vaciaría de contenido. El modelo seleccionado se reajusta con la serie completa y se generan los pronósticos a 12 meses con intervalos de predicción del 95 %.
 
 
 ```{r}
@@ -219,14 +228,18 @@ analizar <- function(datos, nombre, h = H) {
     select(.model, RMSE, MAE, MAPE) |>
     arrange(RMSE)
 
+  # "mejor" = el mejor de los cuatro modelos estadisticos.
+  # "sel"   = el que se reporta segun la regla de decision: el de menor RMSE
+  #           de todos, incluida la referencia ingenua.
   estadisticos <- acc |> filter(.model != "ingenuo")
   mejor <- estadisticos$.model[1]
+  sel   <- acc$.model[1]
 
   fit <- especificar(adj)
   fc  <- forecast(fit, h = h)
 
   list(datos = datos, adj = adj, acc = acc, fc_val = fc_val,
-       fc = fc, mejor = mejor, corte = corte, nombre = nombre,
+       fc = fc, mejor = mejor, sel = sel, corte = corte, nombre = nombre,
        metodo = metodo)
 }
 
@@ -238,6 +251,13 @@ sacar <- function(acc, modelo, met) acc[[met]][acc$.model == modelo]
 
 mejor_ll <- res_ll$mejor
 mejor_vi <- res_vi$mejor
+sel_ll   <- res_ll$sel
+sel_vi   <- res_vi$sel
+
+# Nombres presentables de los modelos
+ETIQ <- c(ets = "ETS", arima = "ARIMA", tslm = "Regresión (TSLM)",
+          combinado = "Combinado", ingenuo = "Ingenuo estacional")
+nm <- function(x) unname(ETIQ[x])
 
 rmse_ll_m <- sacar(res_ll$acc, mejor_ll, "RMSE")
 rmse_ll_i <- sacar(res_ll$acc, "ingenuo", "RMSE")
@@ -290,7 +310,7 @@ pct_sint_vi <- 100 * meses_covid / n_tr_vi
 # pronóstico a 12 meses del mejor modelo
 prono <- function(res) {
   res$fc |>
-    filter(.model == res$mejor) |>
+    filter(.model == res$sel) |>
     hilo(level = 95) |>
     unpack_hilo(`95%`) |>
     as_tibble() |>
@@ -415,16 +435,34 @@ En la @fig-estacional se observa que el mes más alto de las llegadas (`r mes_al
 áreas silvestres esa razón es de `r f2(amp(ie_vi_pre))`. O sea, la visitación a parques es
 todavía más estacional que las llegadas al país.
 
-Esto ocurre porque el turismo de naturaleza depende del clima mucho más que el resto. Los
-meses bajos son setiembre y octubre, que son los más lluviosos. Un turista que viene en esa
-época hace otras actividades.
+Una explicación consistente con los datos es que la visitación a parques es más sensible a la
+estación lluviosa. Los dos meses de menor visitación son setiembre y octubre, que según el
+Instituto Meteorológico Nacional (2025) son los más lluviosos en la vertiente del Pacífico y
+el Valle Central, donde se concentra buena parte de las áreas protegidas con mayor
+visitación. El propio índice calculado apunta en esa dirección: en esos dos meses las visitas
+caen más que las llegadas, es decir, el visitante que llega en temporada lluviosa parece
+destinar menos de su estadía a actividades al aire libre. Conviene señalar que estos datos no
+permiten comprobar esa relación, porque no incluyen variables climáticas; queda planteada
+como hipótesis.
 
 La implicación para el objetivo es directa: si la estacionalidad explica tanto de la serie,
 cualquier modelo que la capture bien ya va a acertar bastante. Eso sube la vara de lo que
 significa un buen pronóstico, y por eso más adelante se compara contra una referencia simple.
 
+```{r}
+#| label: tbl-estacional
+#| tbl-cap: "Índice estacional de las llegadas internacionales antes y después de la pandemia."
 
+ie_ll_pre |>
+  transmute(Mes = ORDEN[m], `2013-2019` = round(indice, 1)) |>
+  bind_cols(`2023-2025` = round(ie_ll_post$indice, 1)) |>
+  mutate(Diferencia = `2023-2025` - `2013-2019`) |>
+  kable(align = c("l", "r", "r", "r"))
+```
 
+```{=latex}
+\vspace{-0.9em}\noindent{\footnotesize Fuente: elaboración propia con datos del Instituto Costarricense de Turismo.}
+```
 
 
 La @tbl-estacional muestra algo que no se ve a simple vista en el gráfico: el patrón
@@ -499,7 +537,7 @@ cuidado que los de las llegadas.
 #| tbl-cap: "Error de pronóstico sobre los 24 meses reservados (2024-2025), llegadas internacionales. Menor es mejor."
 
 res_ll$acc |>
-  transmute(Modelo = .model,
+  transmute(Modelo = nm(.model),
             RMSE = f0(RMSE), MAE = f0(MAE), `MAPE (%)` = round(MAPE, 1)) |>
   kable(align = c("l", "r", "r", "r"))
 ```
@@ -513,7 +551,7 @@ res_ll$acc |>
 #| tbl-cap: "Error de pronóstico sobre los 24 meses reservados (2023-2024), visitas a áreas silvestres."
 
 res_vi$acc |>
-  transmute(Modelo = .model,
+  transmute(Modelo = nm(.model),
             RMSE = f0(RMSE), MAE = f0(MAE), `MAPE (%)` = round(MAPE, 1)) |>
   kable(align = c("l", "r", "r", "r"))
 ```
@@ -529,7 +567,7 @@ porque un modelo solo demuestra que sirve si le gana a la alternativa más barat
 Hyndman y Athanasopoulos (2021) recomiendan reportar siempre al menos un método de referencia
 de este tipo, porque una métrica de error no se puede interpretar en abstracto.
 
-Para las llegadas el mejor modelo fue **`r mejor_ll`**, con un RMSE de `r f0(rmse_ll_m)`
+Para las llegadas el mejor modelo fue **`r nm(mejor_ll)`**, con un RMSE de `r f0(rmse_ll_m)`
 y un MAPE de `r f1(mape_ll_m)` %. Ese MAPE se lee así: en promedio el modelo se equivocó
 alrededor de un `r f1(mape_ll_m)` % en cada mes de los dos años que no vio al ajustarse.
 
@@ -539,22 +577,34 @@ elegido `r ifelse(gana_ll, "sí superó", "no superó")` a la referencia: redujo
 comparación, un MAPE de `r f1(mape_ll_m)` % no se podría interpretar, porque no habría forma
 de saber si es bueno o si cualquier regla simple habría dado lo mismo.
 
-En las áreas silvestres pasa lo contrario, ahí el mejor de los cuatro modelos también fue **`r mejor_vi`**, pero
-`r ifelse(gana_vi, "sí superó", "no logró superar")` al ingenuo: su RMSE fue
-`r f1(dif_vi)` % `r ifelse(gana_vi, "menor", "mayor")`
-(`r f0(rmse_vi_m)` contra `r f0(rmse_vi_i)`). El ingenuo quedó en la posición
-`r pos_rmse_vi` de `r n_modelos`.
+En las áreas silvestres el resultado se invierte. El mejor de los cuatro modelos volvió a ser
+**`r nm(mejor_vi)`**, pero no logró superar a la referencia: su RMSE fue `r f1(dif_vi)` %
+mayor (`r f0(rmse_vi_m)` contra `r f0(rmse_vi_i)`), de modo que el método ingenuo quedó
+primero entre los `r n_modelos` evaluados.
 
-`r if (!gana_vi) "Reportarlo a mi parecer es de significancia, porque la causa está identificada y es la misma que se mostró en la @fig-interpolado. Para esta serie el periodo de prueba empieza en enero de 2023, de modo que el entrenamiento termina en diciembre de 2022, que es el último mes rellenado. Dicho de otra forma: los modelos nunca vieron un dato real posterior a la pandemia antes de tener que pronosticar dos años. Estimaron tendencia y estacionalidad sobre valores que son una estimación de lo que habría ocurrido sin pandemia, y proyectaron un crecimiento que no se dio. El método ingenuo, al repetir el último ciclo sin añadir tendencia, resultó menos sensible a ese problema." else ""`
+La causa está identificada y es la misma que muestra la @fig-interpolado. Para esta serie el
+periodo de prueba empieza en enero de 2023, así que el entrenamiento termina en diciembre de
+2022, que es el último mes rellenado. Dicho de otro modo, los modelos no dispusieron de
+ningún dato real posterior a la pandemia antes de tener que pronosticar dos años: estimaron
+tendencia y estacionalidad sobre valores que son una estimación de lo que habría ocurrido sin
+pandemia, y proyectaron un crecimiento que no se dio. El método ingenuo, al repetir el último
+ciclo sin añadir tendencia, resultó menos sensible a ese problema.
 
-`r if (!gana_vi) "La conclusión honesta es que, con los datos disponibles, no se puede justificar un modelo sofisticado para esta serie. El pronóstico que sigue se reporta como escenario, no como la mejor estimación posible, y el método ingenuo es una referencia igualmente defendible." else ""`
+**Decisión.** Aplicando la regla establecida en la metodología, el pronóstico que se reporta
+para las áreas silvestres es el de la referencia ingenua, por ser el de menor RMSE de
+validación. No se adopta el modelo estadístico por el hecho de serlo: con los datos
+disponibles no hay evidencia de que mejore a la regla simple, y sostener lo contrario
+equivaldría a aplicar el criterio de selección solo cuando conviene. Se deja constancia de
+que esta decisión responde a una limitación de los datos, no a que la serie sea impredecible,
+y en las limitaciones se indica cómo corregirla.
 
-Ahora bien, ETS gana ya que este modelo va actualizando el nivel y la tendencia mes a mes, y
-les da más peso a los datos recientes (Hyndman et al., 2008). Esa es justamente la característica que sirve acá: después de
-la pandemia el turismo se estabilizó en un nivel distinto al de antes, y un modelo que se
-adapta rápido lo capta mejor que uno que supone una estructura fija para toda la serie.
+El modelo ETS fue el mejor de los cuatro en ambas series, y vale la pena señalar por qué: va
+actualizando el nivel y la tendencia mes a mes, dando más peso a lo reciente (Hyndman et al.,
+2008). Esa es justamente la característica que sirve acá, porque después de la pandemia el
+turismo se estabilizó en un nivel distinto al de antes, y un modelo que se adapta rápido lo
+capta mejor que uno que supone una estructura fija para toda la serie.
 
-**¿Por qué el peor fue `r peor_ll`?** La regresión impone una tendencia lineal única estimada
+**¿Por qué el peor fue `r nm(peor_ll)`?** La regresión impone una tendencia lineal única estimada
 sobre todos los años, incluidos los meses rellenados. Esa recta no representa bien el cambio
 de nivel que hubo entre 2019 y 2023, y el error se arrastra hacia los años de prueba. Entre el
 mejor y el peor modelo hay una diferencia de `r f1(brecha_ll)` % en el RMSE, lo que confirma
@@ -586,7 +636,7 @@ Como acá sí se pudo identificar mediante validación, se prefiere el modelo in
 res_ll$fc_val |>
   as_tibble() |>
   filter(.model %in% c(mejor_ll, "ingenuo")) |>
-  transmute(fecha, modelo = .model, valor = .mean) |>
+  transmute(fecha, modelo = nm(.model), valor = .mean) |>
   bind_rows(llegadas |> as_tibble() |>
               filter(fecha >= res_ll$corte) |>
               transmute(fecha, modelo = "Observado", valor)) |>
@@ -617,10 +667,10 @@ parte fácil, lo difícil es acertarle a cuánto creció el turismo.
 #| fig-height: 3.3
 
 res_ll$fc |>
-  filter(.model == mejor_ll) |>
+  filter(.model == sel_ll) |>
   autoplot(llegadas |> filter(year(fecha) >= 2022), level = c(80, 95)) +
   scale_y_continuous(labels = scales::label_number(scale = 1e-3)) +
-  labs(x = NULL, y = "Llegadas en miles") +
+  labs(x = NULL, y = "Llegadas en miles", fill = "Intervalo (%)") +
   theme_minimal(base_size = 10)
 ```
 
@@ -628,13 +678,8 @@ res_ll$fc |>
 \vspace{-0.9em}\noindent{\footnotesize Fuente: elaboración propia.}
 ```
 
-
-
-```{=latex}
-\vspace{-0.9em}\noindent{\footnotesize Fuente: elaboración propia.}
-```
-
-La @tbl-pron-llegadas y la @fig-pron-llegadas resumen el pronóstico. El total proyectado para
+La @fig-pron-llegadas resume el pronóstico y el detalle mes a mes está en la
+@tbl-pron-llegadas, incluida en los anexos por extensión. El total proyectado para
 los próximos doce meses es de `r f0(tot_ll)` llegadas, contra `r f0(obs12_ll)` en los últimos
 doce meses observados: una variación de `r f1(var_ll)` %.
 
@@ -654,24 +699,26 @@ el dato útil es que el rango se mantiene, no que el punto central sea exacto.
 #| fig-height: 3.3
 
 res_vi$fc |>
-  filter(.model == mejor_vi) |>
+  filter(.model == sel_vi) |>
   autoplot(visitas |> filter(year(fecha) >= 2022), level = c(80, 95)) +
   scale_y_continuous(labels = scales::label_number(scale = 1e-3)) +
-  labs(x = NULL, y = "Visitas en miles") +
+  labs(x = NULL, y = "Visitas en miles", fill = "Intervalo (%)") +
   theme_minimal(base_size = 10)
 ```
 
+```{=latex}
+\vspace{-0.9em}\noindent{\footnotesize Fuente: elaboración propia.}
+```
 
-
-Para las áreas silvestres (@fig-pron-visitas) el total proyectado a doce meses es de
+Para las áreas silvestres (@fig-pron-visitas) el pronóstico que se reporta es el de
+**`r nm(sel_vi)`**, según la regla de decisión. El total proyectado a doce meses es de
 `r f0(tot_vi)` visitas, una variación de `r f1(var_vi)` % respecto a los últimos doce meses
 observados, es decir prácticamente el mismo nivel.
 
-El intervalo acá es de `r f1(amp_vi)` % a cada lado, más del doble de ancho que el de las
-llegadas. Esa diferencia no es casual y resume todo lo dicho antes: esta serie es más
-estacional, su entrenamiento depende más de datos rellenados y su modelo
-`r ifelse(gana_vi, "superó", "no superó")` a la referencia ingenua. El intervalo está
-reflejando una incertidumbre que es real.
+El intervalo acá es de `r f1(amp_vi)` % a cada lado, `r f1(amp_vi / amp_ll)` veces el de las
+llegadas. Esa diferencia no es casual y resume lo dicho antes: esta serie es más estacional y
+su entrenamiento depende en mayor medida de datos rellenados. El intervalo está reflejando
+una incertidumbre que es real.
 
 La implicación práctica es que estos dos pronósticos no merecen el mismo grado de confianza.
 El de llegadas se puede usar para planificar. El de áreas silvestres sirve para dar un orden
@@ -739,6 +786,9 @@ Hyndman, R. J., y Koehler, A. B. (2006). Another look at measures of forecast ac
 Hyndman, R. J., Koehler, A. B., Ord, J. K., y Snyder, R. D. (2008). *Forecasting with
 exponential smoothing: The state space approach*. Springer.
 
+Instituto Meteorológico Nacional. (2025). *Clima en Costa Rica*.
+https://www.imn.ac.cr/clima-en-costa-rica
+
 Instituto Costarricense de Turismo. (2025). *Llegadas internacionales de turistas a Costa
 Rica, 2009-2025*. Departamento de Estadística Turística.
 https://www.ict.go.cr/es/estadisticas.html
@@ -751,20 +801,6 @@ https://www.ict.go.cr/es/estadisticas.html
 
 # Anexos
 
-```{r}
-#| label: tbl-estacional
-#| tbl-cap: "Índice estacional de las llegadas internacionales antes y después de la pandemia."
-
-ie_ll_pre |>
-  transmute(Mes = ORDEN[m], `2013-2019` = round(indice, 1)) |>
-  bind_cols(`2023-2025` = round(ie_ll_post$indice, 1)) |>
-  mutate(Diferencia = `2023-2025` - `2013-2019`) |>
-  kable(align = c("l", "r", "r", "r"))
-```
-
-```{=latex}
-\vspace{-0.9em}\noindent{\footnotesize Fuente: elaboración propia con datos del Instituto Costarricense de Turismo.}
-```
 
 ```{r}
 #| label: tbl-pron-llegadas

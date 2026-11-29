@@ -402,6 +402,25 @@ modelo que aprendiera esa caída como parte del comportamiento normal pronostica
 tendencia hacia abajo que no corresponde.
 
 ## La estacionalidad es el patrón que manda
+En la @fig-estacional se observa que el mes más alto de las llegadas (`r mes_alto_ll`) vale
+`r f2(amp(ie_ll_pre))` veces el más bajo (`r mes_bajo_ll`) en el periodo 2013-2019. En las
+áreas silvestres esa razón es de `r f2(amp(ie_vi_pre))`. O sea, la visitación a parques es
+todavía más estacional que las llegadas al país.
+
+Una explicación consistente con los datos es que la visitación a parques es más sensible a la
+estación lluviosa. Los dos meses de menor visitación son setiembre y octubre, que según el
+Instituto Meteorológico Nacional (2025) son los más lluviosos en la vertiente del Pacífico y
+el Valle Central, donde se concentra buena parte de las áreas protegidas con mayor
+visitación. El propio índice calculado apunta en esa dirección: en esos dos meses las visitas
+caen más que las llegadas, es decir, el visitante que llega en temporada lluviosa parece
+destinar menos de su estadía a actividades al aire libre. Conviene señalar que estos datos no
+permiten comprobar esa relación, porque no incluyen variables climáticas; queda planteada
+como hipótesis.
+
+La implicación para el objetivo es directa: si la estacionalidad explica tanto de la serie,
+cualquier modelo que la capture bien ya va a acertar bastante. Eso sube la vara de lo que
+significa un buen pronóstico, y por eso más adelante se compara contra una referencia simple.
+
 
 ```{r}
 #| label: fig-estacional
@@ -430,24 +449,6 @@ bind_rows(
 \vspace{-0.9em}\noindent{\footnotesize Fuente: elaboración propia con datos del Instituto Costarricense de Turismo.}
 ```
 
-En la @fig-estacional se observa que el mes más alto de las llegadas (`r mes_alto_ll`) vale
-`r f2(amp(ie_ll_pre))` veces el más bajo (`r mes_bajo_ll`) en el periodo 2013-2019. En las
-áreas silvestres esa razón es de `r f2(amp(ie_vi_pre))`. O sea, la visitación a parques es
-todavía más estacional que las llegadas al país.
-
-Una explicación consistente con los datos es que la visitación a parques es más sensible a la
-estación lluviosa. Los dos meses de menor visitación son setiembre y octubre, que según el
-Instituto Meteorológico Nacional (2025) son los más lluviosos en la vertiente del Pacífico y
-el Valle Central, donde se concentra buena parte de las áreas protegidas con mayor
-visitación. El propio índice calculado apunta en esa dirección: en esos dos meses las visitas
-caen más que las llegadas, es decir, el visitante que llega en temporada lluviosa parece
-destinar menos de su estadía a actividades al aire libre. Conviene señalar que estos datos no
-permiten comprobar esa relación, porque no incluyen variables climáticas; queda planteada
-como hipótesis.
-
-La implicación para el objetivo es directa: si la estacionalidad explica tanto de la serie,
-cualquier modelo que la capture bien ya va a acertar bastante. Eso sube la vara de lo que
-significa un buen pronóstico, y por eso más adelante se compara contra una referencia simple.
 
 ```{r}
 #| label: tbl-estacional
@@ -570,13 +571,11 @@ de este tipo, porque una métrica de error no se puede interpretar en abstracto.
 Para las llegadas el mejor modelo fue **`r nm(mejor_ll)`**, con un RMSE de `r f0(rmse_ll_m)`
 y un MAPE de `r f1(mape_ll_m)` %. Ese MAPE se lee así: en promedio el modelo se equivocó
 alrededor de un `r f1(mape_ll_m)` % en cada mes de los dos años que no vio al ajustarse.
-
 El ingenuo obtuvo un RMSE de `r f0(rmse_ll_i)` y un MAPE de `r f1(mape_ll_i)` %. El modelo
 elegido `r ifelse(gana_ll, "sí superó", "no superó")` a la referencia: redujo el error en
 `r f1(dif_ll)` %. Esto es lo que permite afirmar que el modelo aporta algo. Sin esta
 comparación, un MAPE de `r f1(mape_ll_m)` % no se podría interpretar, porque no habría forma
 de saber si es bueno o si cualquier regla simple habría dado lo mismo.
-
 En las áreas silvestres el resultado se invierte. El mejor de los cuatro modelos volvió a ser
 **`r nm(mejor_vi)`**, pero no logró superar a la referencia: su RMSE fue `r f1(dif_vi)` %
 mayor (`r f0(rmse_vi_m)` contra `r f0(rmse_vi_i)`), de modo que el método ingenuo quedó
@@ -590,14 +589,13 @@ tendencia y estacionalidad sobre valores que son una estimación de lo que habr�
 pandemia, y proyectaron un crecimiento que no se dio. El método ingenuo, al repetir el último
 ciclo sin añadir tendencia, resultó menos sensible a ese problema.
 
-**Decisión.** Aplicando la regla establecida en la metodología, el pronóstico que se reporta
+**Decisión:** Aplicando la regla establecida en la metodología, el pronóstico que se reporta
 para las áreas silvestres es el de la referencia ingenua, por ser el de menor RMSE de
 validación. No se adopta el modelo estadístico por el hecho de serlo: con los datos
 disponibles no hay evidencia de que mejore a la regla simple, y sostener lo contrario
 equivaldría a aplicar el criterio de selección solo cuando conviene. Se deja constancia de
 que esta decisión responde a una limitación de los datos, no a que la serie sea impredecible,
 y en las limitaciones se indica cómo corregirla.
-
 El modelo ETS fue el mejor de los cuatro en ambas series, y vale la pena señalar por qué: va
 actualizando el nivel y la tendencia mes a mes, dando más peso a lo reciente (Hyndman et al.,
 2008). Esa es justamente la característica que sirve acá, porque después de la pandemia el
@@ -617,9 +615,7 @@ RMSE castiga más por elevar al cuadrado. Hyndman y Koehler (2006) advierten jus
 orden de los modelos puede cambiar según la métrica elegida, y que conviene escogerla según el
 costo que tenga el error en el problema concreto. Esto importa para el objetivo: si lo que preocupa es
 no quedarse corto en un mes puntual de temporada alta, el RMSE es la métrica correcta, y por
-eso se usó como criterio de selección.
-
-El modelo combinado obtuvo un RMSE
+eso se usó como criterio de selección.El modelo combinado obtuvo un RMSE
 `r f1(abs(combi_vs_mejor))` % `r ifelse(combi_vs_mejor > 0, "más alto", "más bajo")` que el
 mejor de sus componentes, pero `r f1(abs(combi_vs_prom))` %
 `r ifelse(combi_vs_prom > 0, "más bajo", "más alto")` que el promedio de los tres. Eso es
@@ -631,7 +627,7 @@ Como acá sí se pudo identificar mediante validación, se prefiere el modelo in
 #| label: fig-validacion
 #| fig-cap: "Llegadas observadas contra lo pronosticado por el mejor modelo y por la referencia ingenua, en los 24 meses de validación."
 #| fig-width: 7
-#| fig-height: 3
+#| fig-height: 2
 
 res_ll$fc_val |>
   as_tibble() |>
@@ -664,7 +660,7 @@ parte fácil, lo difícil es acertarle a cuánto creció el turismo.
 #| label: fig-pron-llegadas
 #| fig-cap: "Pronóstico de llegadas internacionales con intervalos de predicción de 80 % y 95 %. La vista se acerca a partir de 2022 para que el pronóstico sea legible."
 #| fig-width: 7
-#| fig-height: 3.3
+#| fig-height: 2.5
 
 res_ll$fc |>
   filter(.model == sel_ll) |>
@@ -681,22 +677,30 @@ res_ll$fc |>
 La @fig-pron-llegadas resume el pronóstico y el detalle mes a mes está en la
 @tbl-pron-llegadas, incluida en los anexos por extensión. El total proyectado para
 los próximos doce meses es de `r f0(tot_ll)` llegadas, contra `r f0(obs12_ll)` en los últimos
-doce meses observados: una variación de `r f1(var_ll)` %.
-
+doce meses observados: una variación de `r f1(var_ll)` %. 
 Lo que más conviene mirar no es ese número sino el ancho del intervalo. En promedio, el
 intervalo de 95 % se extiende alrededor de `r f1(amp_ll)` % hacia cada lado del pronóstico.
 Es un rango amplio, y es honesto que lo sea: con pocos años de datos posteriores al quiebre,
 la incertidumbre real es grande.
-
 La implicación práctica es que el resultado sirve para planificar escenarios, no para
 comprometer cifras. Para quien tiene que decidir cuánto personal contratar en temporada alta,
 el dato útil es que el rango se mantiene, no que el punto central sea exacto.
 
+Para las áreas silvestres (@fig-pron-visitas) el pronóstico que se reporta es el de
+**`r nm(sel_vi)`**, según la regla de decisión. El total proyectado a doce meses es de
+`r f0(tot_vi)` visitas, una variación de `r f1(var_vi)` % respecto a los últimos doce meses
+observados, es decir prácticamente el mismo nivel. El intervalo acá es de `r f1(amp_vi)` % a cada lado, `r f1(amp_vi / amp_ll)` veces el de las llegadas. Esa diferencia no es casual y resume lo dicho antes: esta serie es más estacional y
+su entrenamiento depende en mayor medida de datos rellenados. El intervalo está reflejando
+una incertidumbre que es real.
+
+La implicación práctica es que estos dos pronósticos no merecen el mismo grado de confianza.
+El de llegadas se puede usar para planificar. El de áreas silvestres sirve para dar un orden
+de magnitud y poco más, y conviene presentarlo siempre acompañado de su rango.
 ```{r}
 #| label: fig-pron-visitas
 #| fig-cap: "Pronóstico de visitas totales a áreas silvestres protegidas con intervalos de 80 % y 95 %. La vista se acerca a partir de 2022."
 #| fig-width: 7
-#| fig-height: 3.3
+#| fig-height: 2.5
 
 res_vi$fc |>
   filter(.model == sel_vi) |>
@@ -710,24 +714,10 @@ res_vi$fc |>
 \vspace{-0.9em}\noindent{\footnotesize Fuente: elaboración propia.}
 ```
 
-Para las áreas silvestres (@fig-pron-visitas) el pronóstico que se reporta es el de
-**`r nm(sel_vi)`**, según la regla de decisión. El total proyectado a doce meses es de
-`r f0(tot_vi)` visitas, una variación de `r f1(var_vi)` % respecto a los últimos doce meses
-observados, es decir prácticamente el mismo nivel.
-
-El intervalo acá es de `r f1(amp_vi)` % a cada lado, `r f1(amp_vi / amp_ll)` veces el de las
-llegadas. Esa diferencia no es casual y resume lo dicho antes: esta serie es más estacional y
-su entrenamiento depende en mayor medida de datos rellenados. El intervalo está reflejando
-una incertidumbre que es real.
-
-La implicación práctica es que estos dos pronósticos no merecen el mismo grado de confianza.
-El de llegadas se puede usar para planificar. El de áreas silvestres sirve para dar un orden
-de magnitud y poco más, y conviene presentarlo siempre acompañado de su rango.
-
 ## Limitaciones
 
-1. **Buena parte del entrenamiento no son datos reales:** los `r meses_covid` meses
-   rellenados representan `r f1(pct_sint_ll)` % del periodo de ajuste en las llegadas y
+1. **Parte del entrenamiento no son datos reales:** los `r meses_covid` meses
+   rellenados representan `r f1(pct_sint_ll)` % del período de ajuste en las llegadas y
    `r f1(pct_sint_vi)` % en las áreas silvestres. El pronóstico describe lo esperable si la
    recuperación sigue la dinámica previa, no un escenario con nuevos choques. La validación
    mostró que esta limitación tiene consecuencias medibles: es la explicación más razonable
@@ -752,6 +742,7 @@ de magnitud y poco más, y conviene presentarlo siempre acompañado de su rango.
 6. **La validación usa una sola ventana de 24 meses:** una evaluación con origen móvil, que
    repite el ejercicio desplazando el punto de corte y promedia los errores, daría una medida
    más estable (Hyndman y Athanasopoulos, 2021). No se hizo por tiempo y queda pendiente.
+   
 
 7. **El relleno pudo sustituirse por variables de intervención:** conservar los meses reales
    de la pandemia y marcarlos con una variable indicadora, siguiendo a Box y Tiao (1975),
